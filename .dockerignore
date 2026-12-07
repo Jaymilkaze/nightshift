@@ -1,0 +1,19 @@
+# Keep the build context small and never bake secrets into an image.
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.github
+logs
+data/*.json
+coverage
+docs
+test
+*.md
+!README.md
+.DS_Store
+.idea
+.vscode

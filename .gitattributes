@@ -1,0 +1,20 @@
+# Normalise line endings so the repo behaves the same on every platform.
+* text=auto eol=lf
+
+*.js    text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.toml  text eol=lf
+
+# Binary assets
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+
+# Keep lockfiles out of diffs and language stats.
+package-lock.json linguist-generated=true -diff
