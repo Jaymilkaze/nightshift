@@ -1,0 +1,35 @@
+# Nightshift — Fly.io
+# Deploy with:  fly launch --no-deploy  &&  fly deploy
+# Then:         fly secrets set DOMAIN=nightshift.fly.dev TWILIO_ACCOUNT_SID=... etc.
+
+app = "nightshift"
+primary_region = "bos"
+
+[build]
+  builder = "heroku/buildpacks:20"
+
+[env]
+  PORT = "3000"
+  NODE_ENV = "production"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = false   # a sleeping machine drops live calls
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    hard_limit = 200
+    soft_limit = 150
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 512
+
+# Persist the job store across deploys.
+[[mounts]]
+  source = "nightshift_data"
+  destination = "/app/data"

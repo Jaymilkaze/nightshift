@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Unit tests
+        run: npm test
+        env:
+          LLM_PROVIDER: mock
+          VALIDATE_TWILIO_SIGNATURE: 'false'
+
+      - name: End-to-end WebSocket simulation
+        run: npm run simulate
+        env:
+          LLM_PROVIDER: mock
+          VALIDATE_TWILIO_SIGNATURE: 'false'
+
+  secret-scan:
+    name: No committed secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail if .env is tracked
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::.env is tracked in git. Remove it and rotate every key in it."
+            exit 1
+          fi
+          echo "No .env tracked."
+
+      - name: Fail on obvious key material
+        run: |
+          # Look for real-looking keys, not the placeholders in .env.example.
+          if git grep -nIE '(sk-[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|AC[0-9a-f]{32})' \
+               -- ':!*.md' ':!.env.example' ':!package-lock.json'; then
+            echo "::error::Possible credential committed. Rotate it and remove it from history."
+            exit 1
+          fi
+          echo "No key material found."
