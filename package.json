@@ -1,0 +1,50 @@
+{
+  "name": "nightshift",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An after-hours emergency dispatcher for a plumbing & heating company, built on Twilio Conversation Relay.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/",
+    "test:watch": "node --test --watch test/",
+    "simulate": "node test/simulate-call.js",
+    "smoke": "node scripts/smoke.js",
+    "verify": "npm test && npm run simulate"
+  },
+  "keywords": [
+    "twilio",
+    "conversation-relay",
+    "voice-ai",
+    "voice-agent",
+    "llm",
+    "openai",
+    "anthropic",
+    "dispatcher",
+    "websocket",
+    "hackathon"
+  ],
+  "author": "Emmanuel Williams",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jaymilkaze/nightshift.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Jaymilkaze/nightshift/issues"
+  },
+  "homepage": "https://github.com/Jaymilkaze/nightshift#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "openai": "^4.77.0",
+    "twilio": "^5.4.0",
+    "ws": "^8.18.0"
+  }
+}
